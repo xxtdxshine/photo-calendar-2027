@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "sharp": "0.35.5",
+    "jszip": "3.10.1",
+    "@napi-rs/canvas": "0.1.100"
+  },
+  "name": "photo-calendar-2027"
+}

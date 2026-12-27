@@ -1,0 +1,12 @@
+node_modules/
+纪念日.txt
+assets/
+.env*
+*.jpg
+*.webp
+*.png
+*.zip
+*.csv
+*.ttf
+*.ttc
+配色.json
