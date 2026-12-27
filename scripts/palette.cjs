@@ -35,7 +35,7 @@ async function sample(file){
  const first=peaks[0],second=peaks.find(x=>Math.abs(delta(first.h,x.h))>=45&&x.w>first.w*.23);
  return {light:light/count,c:chroma/count,h:first.w>count*.18?first.h:null,accent:second?.h};
 }
-module.exports=async function palettes(files,override){
+module.exports=async function palettes(files,override,wide=false){
  const locked=override?JSON.parse(fs.readFileSync(override,'utf8').replace(/^\uFEFF/,'')):{};
  const samples=[];
  for(let m=1;m<=12;m++)samples.push(await sample(files.get(m)));
@@ -47,6 +47,7 @@ module.exports=async function palettes(files,override){
  const order=samples.map((s,i)=>i).sort((i,j)=>samples[i].light-samples[j].light);
  order.slice(0,4).forEach(i=>dark[i]=true);
  order.slice(-4).forEach(i=>dark[i]=false);
+ if(wide)dark.fill(true);
  const papers=[],inks=[],result=[];
  for(let i=0;i<12;i++){
   const n=i+1,peer=i^1,shot=samples[i],mate=samples[peer],same=dark[i]===dark[peer];
@@ -54,7 +55,7 @@ module.exports=async function palettes(files,override){
   if(same&&Math.abs(delta(tones[i],tones[peer]))<30)h=(h+360+(i%2?14:-14))%360;
   const c=.8*shot.c+.2*mate.c;
   const sat=dark[i]?clamp(.23+c*.95,.22,.66):clamp(.18+c*.84,.2,.48);
-  const l=(dark[i] ? .18:.837)+.105*(shot.light-.5)+(same?(i%2 ? .028:-.028):0);
+  const l=(dark[i] ? (wide?.245:.18):.837)+.105*(shot.light-.5)+(same?(i%2 ? .028:-.028):0);
   const custom=locked[n]||{};
   let paper=custom.paper||color(h,sat,l);
   if(!custom.paper){
@@ -72,6 +73,7 @@ module.exports=async function palettes(files,override){
    const a=color((ih+t*17)%360,deep ? .55:.46,deep ? .82+.03*(t%4):.21-.022*(t%4));
    if(contrast(a,paper)>=4.5&&!inks.some(b=>Math.hypot(...rgb(b).map((v,k)=>v-rgb(a)[k]))<14)){ink=a;break}
   }
+  if(wide&&contrast('#e4eef0',paper)<4.5)throw Error(n+' 月横版请选深底色');
   if(!ink||!/^#[0-9a-f]{6}$/i.test(ink)||contrast(ink,paper)<4.5||inks.includes(ink.toLowerCase()))throw Error(n+' 月月份字颜色重复或对比不足');
   papers.push(paper);inks.push(ink.toLowerCase());result.push([paper,ink,deep]);
  }
