@@ -1,0 +1,4 @@
+interface:
+  display_name: "2027照片日历"
+  short_description: "用十二张照片生成逐月配色的全年日历，标注农历、生日与纪念日"
+  default_prompt: "用 $photo-calendar-2027 将按月份编号的照片和纪念日清单制作成 12 张日历。"
